@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d62839">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Học HSK">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Học tiếng Trung HSK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home-btn" aria-label="Về trang chủ"><span class="seal zh">学</span><span>Học tiếng Trung <span class="t2">HSK</span></span></button>
+  <span class="pill" title="Chuỗi ngày học liên tiếp"><svg viewBox="0 0 24 24" fill="#ffd166"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><b id="streak">0</b><span class="lbl">ngày</span></span>
+  <button class="pill pillbtn" id="star-btn" title="Kho sao và bộ sưu tập"><svg viewBox="0 0 24 24" fill="#ffd166"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><b id="xp">0</b><span class="lbl">sao</span></button>
+</header>
+<main id="app"><p>Đang tải…</p></main>
+<div class="tip" id="tip" hidden></div>
+<div class="startoast" id="startoast" hidden></div>
+<div class="modal" id="modal" hidden></div>
+<style>
+#khoa{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222}
+#khoa[hidden]{display:none}
+#khoa .kb{max-width:380px;width:100%;text-align:center}
+#khoa h1{font-size:22px;margin:10px 0 6px}
+#khoa p{font-size:15px;color:#666;line-height:1.5;margin:6px 0}
+#khoa input{width:100%;font-size:22px;letter-spacing:2px;text-align:center;padding:12px;border:2px solid #ddd;border-radius:12px;margin:12px 0 8px;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace}
+#khoa button{width:100%;font-size:18px;font-weight:700;padding:13px;border:0;border-radius:12px;background:#d62839;color:#fff;cursor:pointer}
+#khoa .err{color:#c62828;min-height:22px;font-weight:600}
+</style>
+<div id="khoa" hidden><div class="kb"><div style="font-size:52px">🔒</div><h1>Học tiếng Trung HSK</h1>
+<p>Ứng dụng dành riêng cho gia đình. Nhập <b>mã thiết bị</b> do bố mẹ cấp. Mỗi mã dùng cho một máy, chỉ nhập một lần.</p>
+<input id="kma" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-label="Mã thiết bị">
+<div class="err" id="kerr"></div><button id="kok">Mở khóa</button></div></div>
+<script>
+(() => {
+  const KEY = 'ma-thiet-bi-hsk', $ = id => document.getElementById(id);
+  const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const norm = s => String(s || '').replace(/[^0-9a-z]/gi, '').toUpperCase();
+  let pack = null;
+  const getPack = async () => pack || (pack = await (await fetch('noidung.dat', {cache: 'no-cache'})).json());
+  async function open(code) {
+    const P = await getPack(), s = crypto.subtle;
+    const base = await s.importKey('raw', new TextEncoder().encode(norm(code)), 'PBKDF2', false, ['deriveKey']);
+    const kek = await s.deriveKey({name: 'PBKDF2', salt: ub(P.salt), iterations: P.it, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    for (const sl of P.slots) {
+      let raw; try { raw = await s.decrypt({name: 'AES-GCM', iv: ub(sl.iv)}, kek, ub(sl.k)); } catch (e) { continue; }
+      const K = await s.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const js = new TextDecoder().decode(await s.decrypt({name: 'AES-GCM', iv: ub(P.iv)}, K, ub(P.ct)));
+      return {js, n: sl.n};
+    }
+    return null;
+  }
+  function run(r) {
+    window.MAY_SO = r.n; $('khoa').hidden = true;
+    const el = document.createElement('script'); el.textContent = r.js; document.body.appendChild(el);
+  }
+  function ask(msg) {
+    $('khoa').hidden = false; $('kerr').textContent = msg || ''; const inp = $('kma'); inp.focus();
+    const go = async () => {
+      const c = inp.value; if (norm(c).length < 12) { $('kerr').textContent = 'Mã gồm 12 ký tự.'; return; }
+      $('kok').disabled = true; $('kerr').textContent = 'Đang kiểm tra…';
+      try {
+        const r = await open(c);
+        if (!r) { $('kerr').textContent = 'Mã chưa đúng. Kiểm tra lại với bố mẹ nhé.'; return; }
+        try { localStorage.setItem(KEY, norm(c)); } catch (e) {}
+        run(r);
+      } catch (e) { $('kerr').textContent = 'Chưa tải được dữ liệu. Kiểm tra kết nối mạng rồi thử lại.'; }
+      finally { $('kok').disabled = false; }
+    };
+    $('kok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!window.crypto || !crypto.subtle) { ask('Trình duyệt này chưa hỗ trợ mở khóa. Hãy dùng Safari hoặc Chrome bản mới.'); return; }
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (!saved) { ask(); return; }
+  open(saved).then(r => { if (r) run(r); else { try { localStorage.removeItem(KEY); } catch (e) {} ask('Mã của máy này đã hết hiệu lực. Xin bố mẹ mã mới nhé.'); } })
+    .catch(() => ask('Chưa tải được dữ liệu. Mở lại khi có mạng.'));
+})();
+</script>
+</body>
+</html>
