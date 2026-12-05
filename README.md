@@ -5,3 +5,8 @@
 Mở tại: https://dangngocson31.github.io/hoc-tieng-trung-hsk/
 
 Chạy được khi không có mạng sau lần mở đầu tiên. Trên iPad: Safari → Chia sẻ → Thêm vào MH chính.
+
+Thư viện và dữ liệu dùng kèm:
+- Hanzi Writer (MIT) — chấm thứ tự nét: github.com/chanind/hanzi-writer
+- Dữ liệu nét chữ Hanzi Writer Data / Make Me a Hanzi (Arphic Public License, xem nets/ARPHICPL.TXT)
+- Âm Hán Việt theo pinyin: hanviet-pinyin-words (MIT, © 2024 Phong Phan)

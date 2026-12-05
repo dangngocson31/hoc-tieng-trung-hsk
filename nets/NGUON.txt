@@ -1,0 +1,1 @@
+Dữ liệu nét chữ: Hanzi Writer Data (github.com/chanind/hanzi-writer-data), dựa trên Make Me a Hanzi (github.com/skishore/makemeahanzi). Giấy phép: Arphic Public License (xem ARPHICPL.TXT).
