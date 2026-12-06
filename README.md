@@ -10,3 +10,4 @@ Thư viện và dữ liệu dùng kèm:
 - Hanzi Writer (MIT) — chấm thứ tự nét: github.com/chanind/hanzi-writer
 - Dữ liệu nét chữ Hanzi Writer Data / Make Me a Hanzi (Arphic Public License, xem nets/ARPHICPL.TXT)
 - Âm Hán Việt theo pinyin: hanviet-pinyin-words (MIT, © 2024 Phong Phan)
+- Hình minh họa 3D: Microsoft Fluent Emoji (MIT), xem hinh/LICENSE-FluentEmoji.txt

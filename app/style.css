@@ -108,6 +108,12 @@ button,.opt,.tab,.les,.card{touch-action:manipulation;-webkit-user-select:none;u
 .hv b{font-weight:700;text-transform:capitalize}
 .hwbox{position:relative;border:2px solid var(--red);border-radius:6px;background:
  linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,var(--paper);touch-action:none}
+.cc .ci{width:64px;height:64px;object-fit:contain;margin:14px auto 2px;display:block}
+.cc .ci.sil{filter:brightness(0);opacity:.18}
+.mbox .cc .ci{width:96px;height:96px}
+.near{margin-top:14px;border-color:var(--sun);background:linear-gradient(135deg,var(--sunsoft),var(--paper))}
+.near ul{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.guide h2{margin-top:18px;font-size:19px}.guide ol,.guide ul{line-height:1.7;padding-left:22px}
 .rtag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sunsoft);color:#7a5a12;margin-top:6px}
 .rtag.new{background:#fde7c4}
 .rtag.done{background:var(--jadesoft,#e1f3ee);color:#0f6b58}
