@@ -108,6 +108,9 @@ button,.opt,.tab,.les,.card{touch-action:manipulation;-webkit-user-select:none;u
 .hv b{font-weight:700;text-transform:capitalize}
 .hwbox{position:relative;border:2px solid var(--red);border-radius:6px;background:
  linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,var(--paper);touch-action:none}
+.rtag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sunsoft);color:#7a5a12;margin-top:6px}
+.rtag.new{background:#fde7c4}
+.rtag.done{background:var(--jadesoft,#e1f3ee);color:#0f6b58}
 .stp{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
 .stp.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.mic{background:var(--jade);box-shadow:0 3px 0 #0a6656;min-width:190px}
