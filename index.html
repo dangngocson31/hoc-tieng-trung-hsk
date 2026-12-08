@@ -39,7 +39,7 @@
 <div id="khoa" hidden><div class="kb"><div style="font-size:52px">🔒</div><h1>Học tiếng Trung HSK</h1>
 <p>Ứng dụng dành riêng cho gia đình. Nhập <b>mã thiết bị</b> do bố mẹ cấp. Mỗi mã dùng cho một máy, chỉ nhập một lần.</p>
 <input id="kma" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-label="Mã thiết bị">
-<div class="err" id="kerr"></div><button id="kok">Mở khóa</button></div></div>
+<div class="err" id="kerr"></div><button id="kok">Mở khóa</button><p id="kwarn" hidden style="margin-top:14px;color:#b45309"></p></div></div>
 <script>
 (() => {
   const KEY = 'ma-thiet-bi-hsk', $ = id => document.getElementById(id);
@@ -59,19 +59,45 @@
     }
     return null;
   }
+  /* Lưu mã ở nhiều nơi (localStorage, cookie, IndexedDB, Cache) để trình duyệt xóa một nơi vẫn còn nơi khác. */
+  const CK = KEY.replace(/[^a-z0-9-]/gi, '');
+  const idb = (mode, val) => new Promise(res => { try { const q = indexedDB.open('khoa-thiet-bi', 1); q.onupgradeneeded = () => q.result.createObjectStore('ma'); q.onerror = () => res(null);
+    q.onsuccess = () => { try { const tx = q.result.transaction('ma', mode), st = tx.objectStore('ma'); if (mode === 'readwrite') { st.put(val, KEY); tx.oncomplete = () => res(true); } else { const g = st.get(KEY); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); } } catch (e) { res(null); } }; } catch (e) { res(null); } });
+  async function remember(c) {
+    try { localStorage.setItem(KEY, c); } catch (e) {}
+    try { document.cookie = CK + '=' + c + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) {}
+    idb('readwrite', c);
+    try { const ca = await caches.open('khoa-thiet-bi'); await ca.put('/__ma/' + CK, new Response(c)); } catch (e) {}
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  }
+  async function recall() {
+    let v = null;
+    try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (!v) { const m = document.cookie.match(new RegExp('(?:^|; )' + CK + '=([^;]+)')); if (m) v = m[1]; }
+    if (!v) v = await idb('readonly');
+    if (!v) { try { const ca = await caches.open('khoa-thiet-bi'); const r = await ca.match('/__ma/' + CK); if (r) v = await r.text(); } catch (e) {} }
+    return v;
+  }
+  async function forget() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { document.cookie = CK + '=;max-age=0;path=/'; } catch (e) {}
+    idb('readwrite', '');
+    try { const ca = await caches.open('khoa-thiet-bi'); await ca.delete('/__ma/' + CK); } catch (e) {}
+  }
   function run(r) {
     window.MAY_SO = r.n; $('khoa').hidden = true;
     const el = document.createElement('script'); el.textContent = r.js; document.body.appendChild(el);
   }
   function ask(msg) {
     $('khoa').hidden = false; $('kerr').textContent = msg || ''; const inp = $('kma'); inp.focus();
+    if (/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|Messenger/i.test(navigator.userAgent)) { const w = $('kwarn'); w.hidden = false; w.innerHTML = 'Đang mở trong Zalo/Facebook: trình duyệt này xóa dữ liệu mỗi lần đóng nên sẽ hỏi lại mã. Hãy bấm <b>⋮ → Mở bằng trình duyệt</b> (Chrome/Safari) rồi cài app ra màn hình chính.'; }
     const go = async () => {
       const c = inp.value; if (norm(c).length < 12) { $('kerr').textContent = 'Mã gồm 12 ký tự.'; return; }
       $('kok').disabled = true; $('kerr').textContent = 'Đang kiểm tra…';
       try {
         const r = await open(c);
         if (!r) { $('kerr').textContent = 'Mã chưa đúng. Kiểm tra lại với bố mẹ nhé.'; return; }
-        try { localStorage.setItem(KEY, norm(c)); } catch (e) {}
+        await remember(norm(c));
         run(r);
       } catch (e) { $('kerr').textContent = 'Chưa tải được dữ liệu. Kiểm tra kết nối mạng rồi thử lại.'; }
       finally { $('kok').disabled = false; }
@@ -80,10 +106,14 @@
   }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (!window.crypto || !crypto.subtle) { ask('Trình duyệt này chưa hỗ trợ mở khóa. Hãy dùng Safari hoặc Chrome bản mới.'); return; }
-  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (!saved) { ask(); return; }
-  open(saved).then(r => { if (r) run(r); else { try { localStorage.removeItem(KEY); } catch (e) {} ask('Mã của máy này đã hết hiệu lực. Xin bố mẹ mã mới nhé.'); } })
-    .catch(() => ask('Chưa tải được dữ liệu. Mở lại khi có mạng.'));
+  (async () => {
+    const saved = await recall() /*__FALLBACK__*/;
+    if (!saved) { ask(); return; }
+    let r = null;
+    for (let t = 0; t < 3; t++) { try { r = await open(saved); break; } catch (e) { pack = null; if (t === 2) { ask('Chưa tải được dữ liệu, máy vẫn nhớ mã. Kiểm tra mạng rồi mở lại app (không cần nhập mã).'); return; } await new Promise(z => setTimeout(z, 1500)); } }
+    if (r) { remember(norm(saved)); run(r); }
+    else { await forget(); ask('Mã của máy này đã hết hiệu lực. Xin bố mẹ mã mới nhé.'); }
+  })();
 })();
 </script>
 </body>
