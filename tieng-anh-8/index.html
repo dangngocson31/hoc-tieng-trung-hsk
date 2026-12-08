@@ -38,7 +38,7 @@
 #khoa .err{color:#c62828;min-height:22px;font-weight:600}
 </style>
 <div id="khoa" hidden><div class="kb"><div style="font-size:52px">🔒</div><h1>Học tiếng Anh 8</h1>
-<p>Ứng dụng dành riêng cho gia đình. Nhập <b>mã thiết bị</b> do bố mẹ cấp. Mỗi mã dùng cho một máy, chỉ nhập một lần.</p>
+<p>Ứng dụng dành riêng cho gia đình. Nhập <b>mã thiết bị</b> của app tiếng Trung hoặc app Bé tiếng Anh. Mỗi mã dùng cho một máy, chỉ nhập một lần.</p>
 <input id="kma" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-label="Mã thiết bị">
 <div class="err" id="kerr"></div><button id="kok">Mở khóa</button></div></div>
 <script>
@@ -81,7 +81,7 @@
   }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (!window.crypto || !crypto.subtle) { ask('Trình duyệt này chưa hỗ trợ mở khóa. Hãy dùng Safari hoặc Chrome bản mới.'); return; }
-  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  let saved = null; try { saved = localStorage.getItem(KEY) || localStorage.getItem('ma-thiet-bi-hsk') || localStorage.getItem('ma-thiet-bi-ta'); } catch (e) {}  /* máy đã mở app tiếng Trung hoặc Bé tiếng Anh thì vào thẳng */
   if (!saved) { ask(); return; }
   open(saved).then(r => { if (r) run(r); else { try { localStorage.removeItem(KEY); } catch (e) {} ask('Mã của máy này đã hết hiệu lực. Xin bố mẹ mã mới nhé.'); } })
     .catch(() => ask('Chưa tải được dữ liệu. Mở lại khi có mạng.'));

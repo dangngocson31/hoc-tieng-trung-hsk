@@ -1,5 +1,5 @@
 // Bộ nhớ đệm để ứng dụng chạy offline. Đổi phiên bản khi cập nhật dữ liệu.
-const CACHE = 'ta8-5adb5789';
+const CACHE = 'ta8-359f7cb2';
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "app/style.css", "noidung.dat"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
