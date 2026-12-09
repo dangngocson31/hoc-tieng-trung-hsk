@@ -77,6 +77,10 @@ h2{font-size:22px;margin:28px 0 12px;letter-spacing:-.01em}
 .tool{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;min-height:76px}
 .tool .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:22px;font-weight:800}
 .tool span{color:var(--mute);font-size:14px;display:block}
+#fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transform:translateY(10px);transition:.2s}
+#fab.show{opacity:1;pointer-events:auto;transform:none}
+#fab button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+#fab button[hidden]{display:none}
 .back{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 20px 10px 14px;margin:2px 0 10px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:18px;box-shadow:0 3px 0 var(--line)}
 .back::before{content:"";width:12px;height:12px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(45deg);margin-left:6px}
 .back:hover{border-color:var(--red)}
