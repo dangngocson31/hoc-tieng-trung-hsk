@@ -12,8 +12,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Học tiếng Trung HSK</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body>
@@ -46,7 +44,8 @@
   const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const norm = s => String(s || '').replace(/[^0-9a-z]/gi, '').toUpperCase();
   let pack = null;
-  const getPack = async () => pack || (pack = await (await fetch('noidung.dat', {cache: 'no-cache'})).json());
+  const ZOK = typeof DecompressionStream === 'function';
+  const getPack = async () => pack || (pack = await (await fetch(ZOK ? 'noidung.z.dat' : 'noidung.dat', {cache: 'no-cache'})).json());
   async function open(code) {
     const P = await getPack(), s = crypto.subtle;
     const base = await s.importKey('raw', new TextEncoder().encode(norm(code)), 'PBKDF2', false, ['deriveKey']);
@@ -54,7 +53,9 @@
     for (const sl of P.slots) {
       let raw; try { raw = await s.decrypt({name: 'AES-GCM', iv: ub(sl.iv)}, kek, ub(sl.k)); } catch (e) { continue; }
       const K = await s.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-      const js = new TextDecoder().decode(await s.decrypt({name: 'AES-GCM', iv: ub(P.iv)}, K, ub(P.ct)));
+      let buf = await s.decrypt({name: 'AES-GCM', iv: ub(P.iv)}, K, ub(P.ct));
+      if (P.z) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const js = new TextDecoder().decode(buf);
       return {js, n: sl.n};
     }
     return null;
